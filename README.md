@@ -1,24 +1,21 @@
 # Configuring a new machine
 
-Get a copy of this repository and install mise. 
-Because git is not included on a clean install, we have to download a tarball.
+Install the Xcode Command Line Tools and wait for the installer to finish:
 
 ```
-curl -L https://github.com/zakj/dotfiles/archive/refs/heads/main.tar.gz | tar xzf -
-curl https://mise.run | sh
-eval "$(~/.local/bin/mise activate bash)"
+xcode-select --install
 ```
 
-Bootstrap everything else with mise:
+Clone this repository and bootstrap everything else with mise:
 
 ```
-mise run bootstrap
-mise run stow
+git clone https://github.com/zakj/dotfiles ~/etc
+~/etc/bootstrap.sh
 ```
 
-## Settings
+Bootstrap prints any follow-up steps, like logging out or adding the new ssh key to GitHub.
 
-System settings are handled by `mise bootstrap`, but there are a few other changes to make by hand:
+## Manual settings
 
 * Hammerspoon:
   * Launch Hammerspoon at login

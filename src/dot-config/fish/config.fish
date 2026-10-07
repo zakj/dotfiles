@@ -1,6 +1,4 @@
-if test -x /opt/homebrew/bin/brew
-    /opt/homebrew/bin/brew shellenv | source
-end
+fish_add_path --move --path /opt/homebrew/bin /opt/homebrew/sbin
 
 if test -x ~/.local/bin/mise
     ~/.local/bin/mise activate fish | source
