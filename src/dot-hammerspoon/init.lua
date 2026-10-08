@@ -5,6 +5,9 @@ local LeaderKey = require 'leaderkey'
 local modtap = require 'modtap'
 local toast = require 'toast'
 
+hs.autoLaunch(true)
+hs.menuIcon(false)
+
 ReloadWatcher = hs.pathwatcher.new(os.getenv("HOME") .. "/etc/src/dot-hammerspoon", hs.reload):start()
 caffeine.start()
 

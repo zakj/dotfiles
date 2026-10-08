@@ -41,10 +41,12 @@ description = "Remove dotfile links."
 run = "stow --target=$HOME --dotfiles --no-folding --delete src"
 
 # Runs last in `mise bootstrap`, after packages, settings, and tools.
+# Opening Hammerspoon lets its init.lua finish its own setup on first launch.
 [tasks.bootstrap]
 hide = true
 depends = ["stow"]
 run = """
+open -ga Hammerspoon
 if test ! -e ~/.ssh/id_ed25519; then
   ssh-keygen -t ed25519 -a 100 -f ~/.ssh/id_ed25519
   echo "Add ~/.ssh/id_ed25519.pub to GitHub to fetch and push this repo."
