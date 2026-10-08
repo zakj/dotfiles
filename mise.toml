@@ -5,15 +5,21 @@
 "brew:stow" = "latest"
 "brew-cask:1password" = "latest"
 "brew-cask:arc" = "latest"
-"brew-cask:bettermouse" = "latest"
 "brew-cask:hammerspoon" = "latest"
 "brew-cask:keka" = "latest"
 "brew-cask:kekaexternalhelper" = "latest"
 "brew-cask:kitty" = "latest"
+"brew-cask:mac-mouse-fix" = "latest"
 "brew-cask:obsidian" = "latest"
-"brew-cask:raycast" = "latest"
 "mas:375589283" = "latest"  # Parcel
 "mas:1289583905" = "latest" # Pixelmator Pro
+
+[bootstrap.packages."macos-app:tinycast"]
+version = "0.11.12"
+url = "https://github.com/abue-ammar/tinycast/releases/download/v{{version}}/Tinycast-{{version}}.dmg"
+sha256 = "5bf7bf0313c2626141a0b3d5af7c028c7210c61fab4648cfc473b4b23e230534"
+artifact = "Tinycast.app"
+adopt = true
 
 [bootstrap.macos.dock]
 autohide = true

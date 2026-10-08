@@ -18,4 +18,3 @@ Bootstrap prints any follow-up steps, like logging out or adding the new ssh key
 ## Manual settings
 
 * Messages: Turn off "Play sound effects"
-* Raycast: Appearance: Hide Raycast icon in the menu bar

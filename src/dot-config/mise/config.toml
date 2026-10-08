@@ -1,8 +1,7 @@
 [tools]
-"github:Wilfred/difftastic" = "latest"
+difftastic = "latest"
 fd = "latest"
 github-cli = "latest"
-glow = "latest"
 helix = "latest"
 jj = "latest"
 jjui = "latest"
@@ -10,8 +9,6 @@ node = "latest"
 prettier = "latest"
 ripgrep = "latest"
 ruff = "latest"
-"github:zakj/mtack" = "latest"
-"github:zakj/seed" = "latest"
 usage = "latest"
 uv = "latest"
 xh = "latest"
@@ -25,9 +22,12 @@ lua-language-server = "latest"
 taplo = "latest"
 ty = "latest"
 
-# sysadmin
-aws-cli = "latest"
-k9s = "latest"
-kubectx = "latest"
-qdns = "latest"
-"github:karol-broda/snitch" = "latest"
+# optional
+aws-cli = { version = "latest", lazy = true }
+glow = { version = "latest", lazy = true }
+k9s = { version = "latest", lazy = true }
+kubectx = { version = "latest", lazy = true }
+qdns = { version = "latest", lazy = true }
+"github:karol-broda/snitch" = { version = "latest", lazy = true, lazy_bins = ["snitch"] }
+"github:zakj/mtack" = { version = "latest", lazy = true, lazy_bins = ["mtack"] }
+"github:zakj/seed" = { version = "latest", lazy = true, lazy_bins = ["sd"] }
