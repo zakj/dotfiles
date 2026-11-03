@@ -12,6 +12,11 @@ from kitty.tab_bar import (
     wcswidth,
 )
 
+try:
+    from kitty.program_status import combined_status_symbol
+except ImportError:  # kitty < 0.50 has no program status (OSC 7501)
+    combined_status_symbol = None
+
 
 @dataclass
 class Pane:
@@ -56,11 +61,12 @@ def draw_tab(
         next_tab_bg = color_as_rgb(draw_data.default_bg)
         needs_soft_separator = False
 
-    prefix = ""
+    # The active tab's statuses are shown per pane below instead.
+    prefix = "" if tab_data.is_active else program_status(tab)
     if tab_data.needs_attention:
-        prefix = draw_data.bell_on_tab
+        prefix += draw_data.bell_on_tab
     elif tab_data.has_activity_since_last_focus:
-        prefix = draw_data.tab_activity_symbol
+        prefix += draw_data.tab_activity_symbol
 
     # If the tab has a custom title, show it; otherwise fall back to the tab
     # number. No need to show the active window's title in the tab, since we're
@@ -86,9 +92,12 @@ def draw_tab(
         windows = [w for group in groups for w in group]
         overlay_parents = {w.overlay_parent for w in windows}
         active_window = active_tab.active_window
+        # Status comes from the whole group so an overlay doesn't hide its
+        # parent's status.
         panes = [
-            Pane(w.title, w is active_window)
-            for w in windows
+            Pane(program_status(group) + w.title, w is active_window)
+            for group in groups
+            for w in group
             if w not in overlay_parents
         ]
         screen.draw(" ")
@@ -111,6 +120,12 @@ def draw_tab(
                 screen.draw(pane_sep)
 
     return screen.cursor.x
+
+
+def program_status(windows) -> str:
+    if combined_status_symbol is None:
+        return ""
+    return combined_status_symbol(w.program_status for w in windows)
 
 
 def truncate_titles(panes: list[Pane], width: int, sep_width: int) -> list[Pane]:
