@@ -66,4 +66,6 @@
 ## Code Reviews
 - For reviews, use the `review` skill.
 - Present findings as a ranked list: location, the problem and why it matters, a proposed fix. Explain the *why* even when being terse. Never raw JSON, even when a skill's output format is JSON.
-- Use `gh pr` / `gh issue` subcommands when they cover the task. `gh api` is fine for what they don't (e.g. inline review comments); it prompts.
+- Use `gh` subcommands when they cover the task: `gh pr view N --json reviews,comments`, `gh run view <run-id> --log-failed` / `--job <id> --log` / `--json jobs`, `gh config get user -h github.com`, `gh search code`.
+- Allowlisted read-only wrappers, called by these exact paths: `~/.claude/bin/pr-threads <N>` for inline review threads (thread ids for resolving, comment ids for replying), and `~/.claude/bin/gh-cat <owner/repo> <path> [ref]` for a file from another repo.
+- `gh api` is fine for what's left (posting reviews, replies, resolving threads); its prompt is where I approve.

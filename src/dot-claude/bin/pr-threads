@@ -1,0 +1,26 @@
+#!/bin/sh
+# Read-only fetch of a PR's inline review threads, so it can be allowlisted
+# without allowing `gh api` in general. Thread ids feed resolveReviewThread;
+# comment databaseIds feed the REST replies endpoint.
+set -eu
+case "${1:-}" in
+  '' | *[!0-9]*) echo "usage: pr-threads <pr-number>" >&2; exit 2 ;;
+esac
+gh api graphql --paginate -F owner='{owner}' -F name='{repo}' -F number="$1" -f query='
+query($owner: String!, $name: String!, $number: Int!, $endCursor: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      reviewThreads(first: 100, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id isResolved isOutdated path line originalLine
+          comments(first: 100) { # shortcut: longer threads are truncated
+            nodes { databaseId author { login } createdAt body }
+          }
+        }
+      }
+    }
+  }
+}' --jq '.data.repository.pullRequest.reviewThreads.nodes[]
+  | {id, isResolved, isOutdated, path, line, originalLine,
+     comments: [.comments.nodes[] | {id: .databaseId, user: .author.login, createdAt, body}]}'

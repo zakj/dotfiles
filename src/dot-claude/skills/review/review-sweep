@@ -1,0 +1,81 @@
+#!/bin/sh
+# Remove PR review workspaces whose owning session is gone, plus fork remotes
+# whose last workspace this run removed. Workspaces are named
+# review-<pr>-<sid8>, where sid8 is the first 8 hex chars of the owning desktop
+# session's id; legacy review and review-<pr> have no owner and are removed.
+# Workspaces created or re-pointed in the last 10 minutes are kept: their
+# session may have started after the caller listed live sessions.
+# Runs without a permission prompt, so names are matched exactly rather than
+# trusted, and globbing is off.
+set -euf
+usage() { echo "usage: review-sweep --all | <live-sid8>..." >&2; exit 2; }
+is_sid() {
+  case $1 in
+    [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) return 0 ;;
+  esac
+  return 1
+}
+[ $# -ge 1 ] || usage
+all=false
+if [ "$1" = --all ]; then
+  [ $# -eq 1 ] || usage
+  all=true
+  shift
+fi
+for sid; do is_sid "$sid" || usage; done
+
+root=$(jj workspace root --name default)
+cd "$root"
+names=$(jj workspace list -T 'name ++ "\n"')
+
+keep_prs=' '
+removed_prs=' '
+for name in $names; do
+  # Parse review | review-<pr> | review-<pr>-<sid8>; skip anything else.
+  pr='' owner=''
+  case $name in
+    review) ;;
+    review-*)
+      rest=${name#review-}
+      pr=${rest%%-*}
+      case $pr in '' | *[!0-9]*) continue ;; esac
+      if [ "$rest" != "$pr" ]; then
+        owner=${rest#"$pr"-}
+        is_sid "$owner" || continue
+      fi
+      ;;
+    *) continue ;;
+  esac
+  dir=$root/.workspaces/$name
+  keep=false
+  if ! $all; then
+    if [ -d "$dir" ] && [ -n "$(find "$dir" -maxdepth 0 -mmin -10)" ]; then
+      keep=true
+    elif [ -n "$owner" ]; then
+      for live; do [ "$owner" = "$live" ] && keep=true; done
+    fi
+  fi
+  if $keep; then
+    keep_prs="$keep_prs$pr "
+    continue
+  fi
+  jj workspace forget "$name"
+  # Never forget without moving the dir aside: a leftover dir blocks a later
+  # `jj workspace add` at that path.
+  if [ -e "$dir" ]; then mv "$dir" "$(mktemp -d)/"; fi
+  echo "removed workspace $name"
+  [ -n "$pr" ] && removed_prs="$removed_prs$pr "
+done
+
+# A remote with no workspace may belong to a review that's still setting up,
+# so only drop remotes whose workspace this run removed (or all, with --all).
+remotes=$(jj git remote list | awk '$1 ~ /^pr-[0-9]+$/ { print $1 }')
+for remote in $remotes; do
+  n=${remote#pr-}
+  case $keep_prs in *" $n "*) continue ;; esac
+  if ! $all; then
+    case $removed_prs in *" $n "*) ;; *) continue ;; esac
+  fi
+  jj git remote remove "$remote"
+  echo "removed remote $remote"
+done

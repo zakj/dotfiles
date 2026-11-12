@@ -1,0 +1,22 @@
+#!/bin/sh
+# Read-only fetch of one file from a GitHub repo, so it can be allowlisted
+# without allowing `gh api` in general. Arguments are validated so they can't
+# steer the request to another endpoint. `case` globs match the whole string,
+# unlike grep, which a newline in an argument would get past.
+set -eu
+usage() { echo "usage: gh-cat <owner/repo> <path> [ref]" >&2; exit 2; }
+[ $# -ge 2 ] && [ $# -le 3 ] || usage
+repo=$1 path=$2 ref=${3:-}
+case $repo in
+  */*/* | */ | /* | *[!A-Za-z0-9_./-]*) usage ;;
+  */*) ;;
+  *) usage ;;
+esac
+case $path in '' | *[!A-Za-z0-9_./\ @+-]*) usage ;; esac
+case $ref in *[!A-Za-z0-9_./-]*) usage ;; esac
+for part in "$repo" "$path" "$ref"; do
+  case /$part/ in */./* | */../*) usage ;; esac
+done
+url="repos/$repo/contents/$path"
+if [ -n "$ref" ]; then url="$url?ref=$ref"; fi
+gh api -H 'Accept: application/vnd.github.raw' "$url"
