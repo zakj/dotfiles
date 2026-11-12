@@ -71,7 +71,7 @@ Recovery, if it already happened: the pre-amend commit id survives in `jj op log
 
 ## Workspaces
 
-Workspaces live under `.workspaces/` at the repo root (`jj workspace root` from the default workspace). `.workspaces/review` belongs to the `review` skill; leave it alone.
+Workspaces live under `.workspaces/` at the repo root (`jj workspace root` from the default workspace). `.workspaces/review-*` belong to the `review` skill; leave them alone.
 
 - Name: `zj-<slug>`, a terse kebab-case slug of the task (`zj-kitty-config`), unless Zak names it.
 - Ignore the directory in `.git/info/exclude`, never the tracked `.gitignore`: append `.workspaces/` there if it's missing.

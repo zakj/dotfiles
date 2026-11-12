@@ -1,21 +1,20 @@
 ---
 name: review-cleanup
-description: Fully remove the persistent PR review workspace (.workspaces/review). Rarely needed — the review skill reuses the workspace. Run only when you want its lines gone from jj log.
+description: Remove all PR review workspaces (.workspaces/review-*) regardless of session state. Rarely needed; /review sweeps workspaces whose sessions are archived. Use for a full reset or a workspace whose PR couldn't be bound to a session.
 disable-model-invocation: true
 ---
 
-Fully tear down the persistent PR review workspace created by the `review` skill. Idempotent.
+Tear down every PR review workspace created by the `review` skill. Idempotent.
 
-Normally you don't need this: the review workspace is permanent and re-pointed on each `/review`, so nothing accumulates. Its only cost is a persistent `review@` line (plus its labeled PR head) in `jj log`. Run this only to make those lines disappear.
+Normally you don't need this: each `/review` sweeps `review-<N>` workspaces whose PR no unarchived session is bound to. Run this for a full reset, or for a workspace the sweep can't see (its PR failed to bind).
 
-**Cross-session caution:** there is one shared review workspace. If another session may be mid-review, confirm before proceeding — this pulls the tree out from under it.
+**Cross-session caution:** this removes workspaces other sessions may be reading. Before proceeding, call `mcp__ccd_session_mgmt__list_sessions` and list any unarchived session bound to a PR with a workspace here; confirm with the user before removing those.
 
-Steps 2 and 3 are a package: `jj workspace forget` clears `jj log`, but the on-disk dir remains, and a later `jj workspace add` refuses a non-empty existing path. Never forget without also moving the dir aside.
+Forget and move-aside are a package: `jj workspace forget` clears `jj log`, but the on-disk dir remains, and a later `jj workspace add` refuses a non-empty existing path. Never forget without also moving the dir aside. Run from the main repo root (`$ROOT`).
 
-1. If `jj workspace list` has no `review` entry, report there's nothing to clean up and stop.
-2. `jj workspace forget review` — drops `review@` from the repo view; the empty working-copy commit is abandoned with it.
-3. Move the dir out of the repo: `mv "$(jj workspace root)/.workspaces/review" "$(mktemp -d)/"`. (Don't use `rm -rf` — it's denied by the permission policy. `mv` to a temp dir has the same effect for the repo; the OS reaps the temp copy.)
-4. Remove any throwaway fork remotes: for each remote named `pr-*` in `jj git remote list`, run `jj git remote remove <name>`.
-5. Report what was removed.
+1. Collect every workspace in `jj workspace list` named `review` or `review-<N>`. If none, report there's nothing to clean up and stop.
+2. For each: `jj workspace forget <name>`, then `mv "$ROOT/.workspaces/<name>" "$(mktemp -d)/"`. (Don't use `rm -rf`; it's denied by the permission policy. `mv` to a temp dir has the same effect for the repo; the OS reaps the temp copy.)
+3. Remove throwaway fork remotes: for each remote named `pr-*` in `jj git remote list`, run `jj git remote remove <name>`.
+4. Report what was removed.
 
-Leave the `<branch>@origin` / `<branch>@pr-N` remote-tracking bookmarks alone — they're immutable and never show in the default `jj log`, so they cost nothing.
+Leave the `<branch>@origin` / `<branch>@pr-N` remote-tracking bookmarks alone; they're immutable and never show in the default `jj log`, so they cost nothing.
