@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review changed code for bugs and quality, then simplify. Takes a PR number or URL, file paths, or no args for local changes.
+description: Review changed code for bugs and quality, then simplify. Takes one or more PR numbers or URLs (plus optional focus text), file paths, or no args for local changes. Also covers drafting PR comments and re-reviewing after the author responds.
 ---
 
 Review workflow: get the diff, spawn a code-reviewer agent, then run /simplify on the changed files. Don't narrate each step — just run the tools silently and report findings at the end.
@@ -15,6 +15,8 @@ Parse `$ARGUMENTS` to determine the diff source:
 - **Natural language or empty**: Infer what to review from the conversation context. Identify which files were recently changed in this session and use `jj diff --git` scoped to those files. If no conversation context exists, fall back to all local changes via `jj diff --from 'trunk()' --git`.
 
 Only PRs (number or URL) use the workspace. Every other case reviews the local working copy directly — no workspace, no fetch.
+
+Several PRs in one call: run Steps 1a-3 for each, with its own workspace and its own reviewer agent (spawn them in parallel), then report each PR separately. Any other text in `$ARGUMENTS` (e.g. "double check the extraction patterns", "context is in <somewhere>", "this seems insane, why X") is focus: gather any context it points to, and pass it to the reviewer verbatim as the thing to dig into first.
 
 ## Step 1a: PR workspace setup (PR arg only)
 
@@ -53,14 +55,44 @@ For PR reviews, run `gh pr view $NUM --json author --jq .author.login` and compa
 - Same user → "This is a self-review of your own code."
 - Different user → "This is a review of someone else's code."
 
+## Step 2a: Existing review comments (PR reviews only)
+
+Gather what reviewers have already said, so we don't re-flag it:
+- Reviews and top-level comments: `gh pr view $NUM --json reviews,comments`
+- Inline threads: `gh api --paginate repos/{owner}/{repo}/pulls/$NUM/comments` (path, line, body, author, `in_reply_to_id`)
+
+Pass a compact digest (who said what, where, and any reply) to the reviewer.
+
 ## Step 3: Review
 
-Spawn a **my-code-reviewer** agent with the diff and authorship context. Let it produce its full report.
+Spawn a **my-code-reviewer** agent with the diff, authorship context, existing comments, and any focus text from the args. Let it produce its full report.
 
 For PR reviews, also pass the absolute path to `.workspaces/review-$NUM` and instruct the agent: **that directory is the exact PR revision — read, grep, and glob only within it, never the main working tree.** This is what keeps findings anchored to real head-revision line numbers you can drop straight onto the PR.
+
+Report findings as a numbered list (the user picks drafts by number), approach-level findings first. Mark any finding that extends an existing thread. Mention it if the code deviates from the PR description, but don't propose a comment about the description itself.
 
 ## Step 4: Simplify
 
 Skip this step for non-self-authored GitHub PRs (not our code to simplify).
 
 For local changes and self-authored PRs, determine which files were changed from the diff or args, then run `/simplify` on those files.
+
+For self-reviews, end the report with one line naming which of these have run on the current diff in this session: `/review`, `/ponytail:ponytail-review`, `/meta:code-comment-cleanup`. Name the missing ones; don't run them unasked.
+
+## Drafting and posting comments (others' PRs)
+
+When asked to draft:
+- Draft only what's worth changing before merge. No nits, no style preferences, nothing the linter would catch. When unsure whether something clears the bar, leave it out and mention it to the user instead.
+- Trust the author on facts in their domain: their data, translations, external systems, rollout plans. Don't draft questions asking them to confirm those.
+- Never comment on the PR description (its accuracy, completeness, or wording). Comments are about the code.
+- Keep the top-level body to a sentence or two; cut anything speculative. An approval with nothing worth saying gets no body.
+- Propose a verdict: approve, comment, or request changes. Default to approve when nothing blocks merge.
+- Show the exact text of every comment and the body in chat before running the command that posts them. Its permission prompt is where the user approves, so the text must already be on screen.
+
+## Re-review after the author responds
+
+When the user says the author responded or pushed (or asks for a re-review):
+1. Re-fetch and re-point the workspace (Step 1a, steps 4 and 6).
+2. Find our last review's commit: `gh pr view $NUM --json reviews` and take `commit.oid` from the latest review by the current user. Diff only what changed since: `jj diff --git --from <oid> --to '<headRefName>@<remote>'`. If the oid isn't in the repo (e.g. the author force-pushed before we ever fetched it), review the full diff and say so.
+3. Re-read the inline threads (Step 2a) for replies to ours.
+4. Report per earlier comment: addressed in code, answered with a reply we can accept, pushed back on, or still open. Then review the new commits as usual. Don't re-raise points the author answered reasonably.
