@@ -69,11 +69,17 @@ Recovery, if it already happened: the pre-amend commit id survives in `jj op log
 - After any history reconstruction (squash rebuild, split, resurrect), prove the tree is unchanged: `jj diff --from <old-tip> --to @ --stat` must report zero changes. Old commit ids stay reachable after rewrites, so this works even once they're hidden.
 - Commands work from any directory in the repo. Don't `cd` to the root.
 
+## Stacks
+
+- Before squashing or describing anything but an empty `@`, check whether it's under an open PR: `jj bookmark list -r '<rev>::'` lists the bookmarks at or above it, and `gh pr list --head <bookmark>` shows whether one has an open PR. If one does, make a new commit instead, unless Zak asked for the rewrite. Rewriting pushed branches without an open PR is fine. Check right before the rewrite, not once per task; PRs open mid-session.
+- If a PR's pushed commit was rewritten anyway, use commit ids throughout (the change id now names the rewritten copy): `jj new <pushed commit id>`, `jj restore --from <rewritten commit id>`, `jj commit -m "..."`, then `jj bookmark set <name> -r <pushed commit id> --allow-backwards` and `jj abandon <rewritten commit id>`. Not `jj undo`, which also rewinds his push.
+- A desktop-app worktree session deletes its `worktree-*` git branch when it ends. If commits that only that branch kept alive sit under jj commits, the next jj command's import abandons them ("Abandoned N commits that are no longer reachable") and rebases the descendants onto their parent, leaving them conflicted. Recover: `jj op show <import op id>` lists the abandoned commit ids, then `jj rebase -s <first descendant> -o <abandoned tip commit id>` (repeat `-s` per child), and prove it with the tree-unchanged diff above.
+
 ## Workspaces
 
 Workspaces live under `.workspaces/` at the repo root (`jj workspace root` from the default workspace). `.workspaces/review-*` belong to the `review` skill; leave them alone.
 
-- Name: `zj-<slug>`, a terse kebab-case slug of the task (`zj-kitty-config`), unless Zak names it.
+- Name: `zj-<slug>`, a terse kebab-case slug of the task (`zj-kitty-config`), unless Zak names it. Bookmarks use the same form, never `zj/<slug>`.
 - Ignore the directory in `.git/info/exclude`, never the tracked `.gitignore`: append `.workspaces/` there if it's missing.
 - Create: `mkdir -p .workspaces && jj workspace add .workspaces/<name>`. jj doesn't create the parent. The new working copy sits on the same parent as the current `@`; pass `-r <rev>` (e.g. `-r 'trunk()'`) when the current workspace is in use or the task starts elsewhere.
 - Remove: `jj workspace forget <name>`, then move the directory out with `mv .workspaces/<name> "$(mktemp -d)/"`. A leftover directory makes a later `jj workspace add` at that path fail.

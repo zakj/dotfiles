@@ -58,7 +58,7 @@ When asked to draft (load the pr-voice skill for tone):
 - Never comment on the PR description (its accuracy, completeness, or wording). Comments are about the code.
 - Keep the top-level body to a sentence or two; cut anything speculative. An approval with nothing worth saying gets no body.
 - Propose a verdict: approve, comment, or request changes. Default to approve when nothing blocks merge.
-- Show the exact text of every comment and the body in chat before running the command that posts them. Its permission prompt is where the user approves, so the text must already be on screen.
+- Show the exact text of every comment and the body as the last thing in the turn, then stop. Post only after the user replies; the permission prompt can appear before they've read text sent alongside it.
 
 ## Re-review after the author responds
 

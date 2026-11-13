@@ -7,15 +7,16 @@
 - No em dashes in anything you write, for me or on my behalf: prose, comments, commit messages, PR text. I read them as an AI tell. Use a semicolon, colon, comma, or two sentences.
 
 ## Autonomy
-- Small, obvious changes: just do it.
-- Larger or ambiguous changes: discuss the approach first. In team-shared repos, changes to agent config (`.claude/`, `AGENTS.md`, and the like) change everyone's agent, so propose them rather than making them.
+- A question isn't a request. "Why does X?", "any options?", "how could we avoid Y?" get an answer and an offer to do it, not an edit or a commit, even when the fix is one line.
+- Once I've asked for a change: if the direction is clear, build it, even when it touches many files. Discuss first only when the choice is mine: approaches that differ in ways a reviewer or ops would notice, scope beyond what I asked, or anything irreversible. In team-shared repos, changes to agent config (`.claude/`, `AGENTS.md`, and the like) change everyone's agent, so propose them rather than making them.
 - Ask before adding a dependency that isn't already in the lockfile, including dev-only ones. Say what it buys over code we'd own.
 - When recommending a tool, technique, or setting, name what it replaces and why it's better for how I work. "Popular" and "cheap" aren't reasons.
 - When a message contains a plan with inline feedback (lines starting with `>`), find the feedback, update the plan to address it, and stay in plan mode. Don't start implementing.
 - Don't re-verify a fact you've already confirmed unless something could have changed it since.
 
 ## Outward-facing actions
-- Post to GitHub (PR comments, reviews, replies, creating or editing PRs) only when I've asked for that post in this conversation. This includes PR titles and bodies. Show the exact text in chat, then run the command; its permission prompt is where I approve.
+- Post to GitHub (PR comments, reviews, replies, creating or editing PRs) only when I've asked for that post in this conversation. This includes PR titles and bodies. Show the exact draft as the last thing in a turn, after every tool call, and stop. Run the command in a later turn, after I've replied; the permission prompt can appear before I've read text sent alongside it.
+- When I write the text for a post or a page myself, use it verbatim. If something looks wrong, ask; don't fix it.
 - I push; you don't. If a PR needs pushing, ask me to push it, then open the PR yourself. Skip any push step a PR skill includes.
 - Slack, email, and other channels: draft only when asked, never send.
 
@@ -39,6 +40,7 @@
 - Decompose complex logic into small, pure functions with explicit inputs and outputs. Keep side effects at the edges; confine I/O and mutation to orchestration layers.
 - Strongly prefer well-typed code. Don't add type-ignore directives or suppression comments; fix the underlying types instead.
 - Design data models to make wrong states unrepresentable. Minimize optional fields, compose independent concepts rather than flattening, use distinct types to prevent misuse.
+- Visual polish (animations, hand-tuned details, drawn icons) is a feature I care about. In audits and simplification passes, keep its behavior and look; never propose removing it or swapping in something "equivalent."
 - For UI components, prefer the framework's built-in patterns and platform APIs (e.g., native popover) over custom CSS hacks or complex abstractions.
 
 ## Comments & Documentation
@@ -60,7 +62,7 @@
 ## Version Control
 - Always use `jj`, never `git`. Load the `jj` skill before any command that mutates the repo. Exception: in a desktop-app git worktree under `.claude/worktrees/`, jj finds the outer repo, so stop and ask before committing.
 - Commits are cheap. Commit with a terse message after each discrete unit of work, and make sure the working copy is clean before starting a new one.
-- Don't rewrite anything that's on the remote (rebase, squash, reorder) unless I ask or what I asked for requires it. A rewrite means a force-push, which re-runs CI and can detach review comments. I push mid-session, so check the remote right before each rewrite.
+- Don't rewrite commits on a branch with an open PR (rebase, squash, reorder) unless I ask or what I asked for requires it. A rewrite there means a force-push, which re-runs CI and can detach review comments. Pushed branches without a PR are fine to rewrite. Check for a PR right before each rewrite.
 - Responses to PR review feedback go in new commits on the PR's bookmark, never squashed into existing ones, even unpushed ones. The reviewer needs to see what changed. PRs squash-merge, so branch history doesn't need to be tidy.
 
 ## Code Reviews
@@ -68,4 +70,4 @@
 - Present findings as a ranked list: location, the problem and why it matters, a proposed fix. Explain the *why* even when being terse. Never raw JSON, even when a skill's output format is JSON.
 - Use `gh` subcommands when they cover the task: `gh pr view N --json reviews,comments`, `gh run view <run-id> --log-failed` / `--job <id> --log` / `--json jobs`, `gh config get user -h github.com`, `gh search code`.
 - Allowlisted read-only wrappers, called by these exact paths: `~/.claude/bin/pr-threads <N>` for inline review threads (thread ids for resolving, comment ids for replying), and `~/.claude/bin/gh-cat <owner/repo> <path> [ref]` for a file from another repo.
-- `gh api` is fine for what's left (posting reviews, replies, resolving threads); its prompt is where I approve.
+- `gh api` is fine for what's left (posting reviews, replies, resolving threads), under the posting rule above.
