@@ -24,8 +24,13 @@ if [ "$1" = --all ]; then
 fi
 for sid; do is_sid "$sid" || usage; done
 
-root=$(jj workspace root --name default)
-cd "$root"
+# `jj workspace root --name default` fails in repos whose default workspace predates jj recording
+# workspace paths. In the main checkout .jj/repo is a directory; in any other workspace it's a
+# file holding the path to that directory, relative to its own .jj.
+cd "$(jj root)/.jj"
+if [ -f repo ]; then cd "$(cat repo)"; else cd repo; fi
+cd ../..
+root=$(pwd -P)
 names=$(jj workspace list -T 'name ++ "\n"')
 
 keep_prs=' '
