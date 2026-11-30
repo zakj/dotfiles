@@ -42,12 +42,10 @@ local function primary(win)
   return { x = 0, y = 0, w = primaryW, bottom = 0 }
 end
 local externalLayout = {
-  Arc = primary,
+  Ardia = primary,
   Chrome = primary,
   Claude = primary,
-  Dia = primary,
   Finder = { w = 900, h = 450 },
-  Helium = primary,
   kitty = function(win)
     if layout.isLargestVisible(win) then
       return { x = primaryW + gap, y = gap, right = gap, bottom = gap }
@@ -81,7 +79,7 @@ local function wideTerminal()
 end
 
 local focusGroup = {
-  { 'a', app = 'Arc' },
+  { 'a', app = 'Ardia' },
   { 'c', app = 'Calendar' },
   { 'd', app = 'Claude' },
   { 'f', app = 'Finder' },
