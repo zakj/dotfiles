@@ -3,10 +3,24 @@
 # without allowing `gh api` in general. Thread ids feed resolveReviewThread;
 # comment databaseIds feed the REST replies endpoint.
 set -eu
-case "${1:-}" in
-  '' | *[!0-9]*) echo "usage: pr-threads <pr-number>" >&2; exit 2 ;;
+usage() {
+  echo "usage: pr-threads <pr-number> | <https://github.com/owner/repo/pull/N>" >&2
+  exit 2
+}
+[ $# -eq 1 ] || usage
+case $1 in
+  https://github.com/*/pull/*)
+    rest=${1#https://github.com/}
+    repo=${rest%%/pull/*}
+    number=${rest#*/pull/}
+    number=${number%%[/?#]*}
+    case $repo in */*/* | *[!A-Za-z0-9._/-]* | /* | */) usage ;; */*) ;; *) usage ;; esac
+    ;;
+  # {owner}/{repo} are gh placeholders for the current directory's repo.
+  *) repo='{owner}/{repo}'; number=$1 ;;
 esac
-gh api graphql --paginate -F owner='{owner}' -F name='{repo}' -F number="$1" -f query='
+case $number in '' | *[!0-9]*) usage ;; esac
+gh api graphql --paginate -F owner="${repo%%/*}" -F name="${repo#*/}" -F number="$number" -f query='
 query($owner: String!, $name: String!, $number: Int!, $endCursor: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
