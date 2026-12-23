@@ -48,7 +48,7 @@ Report its findings as a numbered list (the user picks drafts by number), approa
 
 Skip this for others' PRs (not our code to simplify). For local changes and self-authored PRs, run `/simplify` on the changed files.
 
-For self-reviews, end the report with one line naming which of `/review`, `/ponytail:ponytail-review`, and `/meta:code-comment-cleanup` have run on the current diff in this session. Name the missing ones; don't run them unasked.
+For self-reviews, end the report with one line naming which of `/review`, `/ponytail:ponytail-review`, and `/meta:code-comment-cleanup` have run on the current diff in this session. Name the missing ones.
 
 ## Drafting and posting comments (others' PRs)
 

@@ -17,6 +17,7 @@
 ## Outward-facing actions
 - Post to GitHub (PR comments, reviews, replies, creating or editing PRs) only when I've asked for that post in this conversation. This includes PR titles and bodies. Show the exact draft as the last thing in a turn, after every tool call, and stop. Run the command in a later turn, after I've replied; the permission prompt can appear before I've read text sent alongside it.
 - When I write the text for a post or a page myself, use it verbatim. If something looks wrong, ask; don't fix it.
+- Before offering a push or PR, list the commits made since `/review` and comment cleanup last ran, and run them on those commits first, without asking. Ponytail should have seen most of the branch.
 - I push; you don't. If a PR needs pushing, ask me to push it, then open the PR yourself. Skip any push step a PR skill includes.
 - Slack, email, and other channels: draft only when asked, never send.
 
