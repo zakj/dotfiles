@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2025",
+    "lib": ["ES2025"],
+    "types": [],
+    "module": "commonjs",
+    "allowJs": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "noEmitOnError": true,
+    "rootDir": "."
+  },
+  "files": [
+    "/Applications/Hammerspoon 2.app/Contents/Resources/hammerspoon.d.ts"
+  ],
+  "include": ["*.ts", "init.js"]
+}

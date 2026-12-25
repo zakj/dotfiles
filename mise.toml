@@ -46,6 +46,14 @@ run = "stow --target=$HOME --dotfiles --no-folding --restow src"
 description = "Remove dotfile links."
 run = "stow --target=$HOME --dotfiles --no-folding --delete src"
 
+[tasks.hammerspoon]
+description = "Test and compile the Hammerspoon 2 config."
+tools = { "npm:typescript" = "7" }
+run = [
+  "node --test 'hammerspoon2/test/*.ts'",
+  "tsc --project hammerspoon2 --outDir $HOME/.config/Hammerspoon2",
+]
+
 # Runs last in `mise bootstrap`, after packages, settings, and tools.
 # Opening Hammerspoon lets its init.lua finish its own setup on first launch.
 [tasks.bootstrap]
