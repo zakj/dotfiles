@@ -26,6 +26,7 @@ if status is-interactive
 
     # Abbreviations are like bash/zsh aliases, but expand in place.
     abbr --add gf --command jj git fetch
+    abbr --add mcask --set-cursor 'mise bootstrap packages use -g brew-cask:%'
     abbr --add mr mise run
     abbr --add np --function _node-package-managers
     abbr --add psg pgrep -lf
