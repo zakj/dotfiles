@@ -6,11 +6,15 @@ Install the Xcode Command Line Tools and wait for the installer to finish:
 xcode-select --install
 ```
 
-Clone this repository and bootstrap everything else with mise:
+Install mise, then have it clone this repository and set up everything else:
 
 ```
-git clone https://github.com/zakj/dotfiles ~/etc
-~/etc/bootstrap.sh
+curl -fsSL https://mise.run | sh
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+mise bootstrap \
+  --from https://github.com/zakj/dotfiles \
+  --from-dir ~/etc \
+  --config-dir src/dot-config/mise
 ```
 
 Bootstrap prints any follow-up steps, like logging out or adding the new ssh key to GitHub.

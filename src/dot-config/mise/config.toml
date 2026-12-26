@@ -1,3 +1,11 @@
+[settings]
+dotfiles.root = "~/etc"
+dotfiles.relative_symlinks = true
+
+[dotfile_groups.src]
+dot_prefix = true
+exclude = [".DS_Store", "dot-config/mise"]
+
 [tools]
 difftastic = "latest"
 fd = "latest"
@@ -30,6 +38,42 @@ glow = { version = "latest", lazy = true }
 k9s = { version = "latest", lazy = true }
 kubectx = { version = "latest", lazy = true }
 qdns = { version = "latest", lazy = true }
-"github:karol-broda/snitch" = { version = "latest", lazy = true, lazy_bins = ["snitch"] }
+"github:karol-broda/snitch" = { version = "latest", lazy = true, lazy_bins = [
+  "snitch",
+] }
 "github:zakj/mtack" = { version = "latest", lazy = true, lazy_bins = ["mtack"] }
 "github:zakj/seed" = { version = "latest", lazy = true, lazy_bins = ["sd"] }
+
+# mise installs these into /opt/homebrew itself.
+[bootstrap.packages]
+"brew:fish" = "latest"
+"brew:mas" = "latest"
+"brew-cask:1password" = "latest"
+"brew-cask:ardia" = "latest"
+"brew-cask:hammerspoon" = "latest"
+"brew-cask:hammerspoon/tap/hammerspoon2" = "latest"
+"brew-cask:keka" = "latest"
+"brew-cask:kekaexternalhelper" = "latest"
+"brew-cask:kitty" = "latest"
+"brew-cask:mac-mouse-fix" = "latest"
+"brew-cask:obsidian" = "latest"
+"brew-cask:tinycast" = "latest"
+"mas:375589283" = "latest"                          # Parcel
+"mas:1289583905" = "latest"                         # Pixelmator Pro
+
+[bootstrap.macos.dock]
+autohide = true
+show_recents = false
+
+[bootstrap.macos.keyboard]
+automatic_spelling_correction = false
+automatic_capitalization = false
+
+[bootstrap.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.macos.defaults]
+NSGlobalDomain = { AppleShowScrollBars = "WhenScrolling" }
+
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/fish"
