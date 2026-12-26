@@ -14,7 +14,11 @@ function restack() {
     const right = x + w - MARGIN;
     const bottom = bottoms.get(screen.uuid) ?? y + h - MARGIN;
     const { frame } = panel;
-    panel.moveTo({ x: right - frame.w, y: bottom - frame.h });
+    // A message too wide for the screen loses its end, not its start.
+    panel.moveTo({
+      x: Math.max(x + MARGIN, right - frame.w),
+      y: bottom - frame.h,
+    });
     bottoms.set(screen.uuid, bottom - frame.h - GAP);
   }
 }
