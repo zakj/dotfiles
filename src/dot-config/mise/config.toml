@@ -15,7 +15,9 @@ xh = "latest"
 
 # language servers
 lua-language-server = "latest"
+"npm:@astrojs/language-server" = "latest"
 "npm:@vue/language-server" = "latest"
+"npm:svelte-language-server" = "latest"
 "npm:typescript-language-server" = "latest"
 "npm:vscode-langservers-extracted" = "latest"
 "pipx:basedpyright" = "latest"

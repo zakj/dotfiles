@@ -1,11 +1,5 @@
 # Defaults: https://github.com/helix-editor/helix/blob/master/languages.toml
 
-[language-server.astro-ls]
-command = "astro-ls"
-args = ["--stdio"]
-config.typescript.tsdk = "/opt/homebrew/lib/node_modules/@astrojs/language-server/node_modules/typescript/lib"
-config.environment = "node"
-
 [language-server.ruff]
 command = "ruff"
 args = ["server"]
