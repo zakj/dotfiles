@@ -14,7 +14,8 @@ function setFrame(win: HSWindow, target: Rect) {
   if (!frame) return;
   // Otherwise, re-running a layout would replace the saved frame with the current
   // one, leaving nothing to restore.
-  if (!sameFrame(frame, target)) previousFrames.set(win.id, frame);
+  if (sameFrame(frame, target)) return;
+  previousFrames.set(win.id, frame);
   win.frame = new HSRect(target.x, target.y, target.w, target.h);
 }
 
