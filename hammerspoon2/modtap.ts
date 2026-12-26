@@ -12,8 +12,13 @@ export const cancelTaps = () => pressedAt.clear();
 // Runs `onTap` when `mod` is pressed and released on its own within `timeout`
 // seconds: no other modifiers, keys, or clicks.
 export function modtap(mod: Modifier, timeout: number, onTap: () => void) {
-  const { flagsChanged, keyDown, leftMouseDown, rightMouseDown } =
-    hs.eventtap.eventTypes;
+  const {
+    flagsChanged,
+    keyDown,
+    leftMouseDown,
+    rightMouseDown,
+    otherMouseDown,
+  } = hs.eventtap.eventTypes;
   let held = modifiersIn(hs.eventtap.currentModifiers());
 
   function onFlagsChanged(flags: string[]) {
@@ -33,7 +38,7 @@ export function modtap(mod: Modifier, timeout: number, onTap: () => void) {
   const listenOnly = true;
   hs.eventtap
     .addWatcher(
-      [flagsChanged, keyDown, leftMouseDown, rightMouseDown],
+      [flagsChanged, keyDown, leftMouseDown, rightMouseDown, otherMouseDown],
       ({ code, flags }) => {
         if (code === flagsChanged) onFlagsChanged(flags);
         else cancelTaps();

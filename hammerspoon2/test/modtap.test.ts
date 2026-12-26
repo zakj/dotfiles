@@ -13,12 +13,15 @@ Object.assign(globalThis, {
       eventTypes: {
         flagsChanged: "flags",
         keyDown: "key",
-        leftMouseDown: "click",
-        rightMouseDown: "click",
+        leftMouseDown: "left",
+        rightMouseDown: "right",
+        otherMouseDown: "middle",
       },
       currentModifiers: () => [],
-      addWatcher(_types: string[], callback: typeof send) {
-        send = callback;
+      addWatcher(types: string[], callback: typeof send) {
+        send = (event) => {
+          if (types.includes(event.code)) callback(event);
+        };
         return { start() {} };
       },
     },
@@ -46,7 +49,7 @@ test("holding is not a tap", () => {
 });
 
 test("a key or click cancels the tap", () => {
-  for (const code of ["key", "click"]) {
+  for (const code of ["key", "left", "right", "middle"]) {
     const other = { code, flags: ["ctrl"] };
     assert.equal(tapsAfter(mods("ctrl"), other, mods()), 0);
   }
