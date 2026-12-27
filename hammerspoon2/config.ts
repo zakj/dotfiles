@@ -130,7 +130,9 @@ const hasProgrammableKeyboard = hs.usb
   .attachedDevices()
   .some(
     ({ vendorName, productName }) =>
-      vendorName === "Keebio" || productName === "Keychron K7 Pro",
+      vendorName === "Keebio" ||
+      productName === "Keychron K7 Pro" ||
+      vendorName == "NuPhy",
   );
 if (!hasProgrammableKeyboard) {
   modtap("ctrl", 0.3, () => hs.eventtap.keyStroke([], "escape"));
